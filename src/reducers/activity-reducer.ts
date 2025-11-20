@@ -13,7 +13,9 @@ export type ActivityState = {
 
 const localStorageActivities = () : Activity[] => {
     const activities = localStorage.getItem('activities') 
-    return activities ? JSON.parse(activities) : []
+    const parsedActivities = activities ? JSON.parse(activities) : []
+    console.log('Datos cargados desde localStorage:', parsedActivities)
+    return parsedActivities
 }
 
 export const initialState : ActivityState = {
@@ -48,9 +50,13 @@ export const activityReducer = (
     }
 
     if(action.type === 'delete-activity') {
+        const updatedActivities = state.activities.filter( activity => activity.id !== action.payload.id )
+        // Si se elimina la actividad que está siendo editada, limpiar el activeId
+        const shouldClearActiveId = state.activeId === action.payload.id
         return {
             ...state,
-            activities: state.activities.filter( activity => activity.id !== action.payload.id )
+            activities: updatedActivities,
+            activeId: shouldClearActiveId ? '' : state.activeId
         }
     }
 
